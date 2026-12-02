@@ -39,6 +39,7 @@ import ray.rllib.algorithms.ppo
 import gymnasium
 import gymnasium.spaces
 import numpy as np
+import torch
 import pysnooper
 import click
 
@@ -87,6 +88,13 @@ def rollout(coop_config: CoopConfig, *,
             ) -> None:
 
     trial_folder = trial_folder or pathlib.Path(ray.tune.get_trial_dir())
+
+    if coop_config.seed >= 0:
+        # Seed the driver here; RLlib's `debugging(seed=...)` below seeds each rollout worker
+        # (offset by worker index), which also fixes the episode seeds drawn in `stating.py`.
+        random.seed(coop_config.seed)
+        np.random.seed(coop_config.seed)
+        torch.manual_seed(coop_config.seed)
 
     samples_folder = trial_folder / 'samples'
     samples_folder.mkdir(parents=True, exist_ok=True)
@@ -145,6 +153,9 @@ def rollout(coop_config: CoopConfig, *,
         )
         .reporting(
             keep_per_episode_custom_metrics=True,
+        )
+        .debugging(
+            seed=(coop_config.seed if coop_config.seed >= 0 else None),
         )
         .callbacks(
             Callbackino,

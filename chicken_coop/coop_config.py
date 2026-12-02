@@ -73,6 +73,7 @@ class CoopConfig:
     dominance_hierarchy_polarity_threshold: float = \
                                           defaults.DEFAULT_DOMINANCE_RELATIONSHIP_POLARITY_THRESHOLD
     observation_accuracy: float = defaults.DEFAULT_OBSERVATION_ACCURACY
+    seed: int = defaults.DEFAULT_SEED
     i_visitor_agents: tuple[int, ...] = ()
     visitor_dominance_hierarchy: Optional[DominanceHierarchy] = None
     freeze_visitors: bool = defaults.DEFAULT_FREEZE_VISITORS
