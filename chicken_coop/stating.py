@@ -204,7 +204,14 @@ class State(county.BaseState):
             i_agent_pairs=tuple(
                 map(tuple,
                     map(sorted,
-                        more_itertools.chunked(misc.shuffled(range(coop_config.n_agents)), 2)
+                        # `shuffled` builds its own `random.Random`, which seeds itself from
+                        # the OS when given no seed. Drawing that seed from the global RNG
+                        # lets `--seed` fix the pairings too.
+                        more_itertools.chunked(
+                            misc.shuffled(range(coop_config.n_agents),
+                                          seed=random.getrandbits(64)),
+                            2,
+                        )
                     )
                 )
             ),
